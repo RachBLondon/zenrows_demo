@@ -49,4 +49,9 @@ export const recipes: Record<string, Recipe> = {
       }),
     },
   },
+
+  john_lewis: {
+    exampleUrl : "https://www.johnlewis.com/browse/electricals/hi-fi-audio-speakers/speakers/_/N-5dgy#intcmp=ic_20241025_speakersnavblock_sc_ele_a_navb_",
+    options: { js_render: true, },
+  }
 };
