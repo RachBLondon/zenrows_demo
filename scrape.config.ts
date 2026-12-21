@@ -8,6 +8,16 @@
 //
 // The deployed endpoint uses the same recipes: /api/scrape?recipe=products&url=...
 //
+// To scrape your own page, copy a recipe, rename it and change exampleUrl. Then
+// pick ONE of these for its options:
+//
+//   mode: "auto"                              ZenRows decides what the page needs
+//   js_render: true                           The page needs JavaScript (5 credits)
+//   js_render: true, premium_proxy: true      The page also blocks bots (25 credits)
+//
+// If ZenRows says "this domain needs JavaScript rendering or premium proxies",
+// move down this list. Never combine mode: "auto" with the other two.
+//
 // All available options: https://docs.zenrows.com/fetch/api-reference
 
 import type { ZenRows } from "zenrows";
@@ -53,5 +63,19 @@ export const recipes: Record<string, Recipe> = {
   john_lewis: {
     exampleUrl : "https://www.johnlewis.com/browse/electricals/hi-fi-audio-speakers/speakers/_/N-5dgy#intcmp=ic_20241025_speakersnavblock_sc_ele_a_navb_",
     options: { js_render: true, },
-  }
+  },
+  // A page that is empty until its JavaScript runs. js_render opens it in a real
+  // browser, and wait_for holds on until the first product name has appeared.
+  // If a site still blocks you, add premium_proxy: true below js_render.
+  javascript: {
+    exampleUrl: "https://www.scrapingcourse.com/javascript-rendering",
+    options: {
+      js_render: true,
+      wait_for: ".product-name",
+      css_extractor: JSON.stringify({
+        names: ".product-name",
+        prices: ".product-price",
+      }),
+    },
+  },
 };

@@ -78,6 +78,7 @@ You only need a ZenRows API key for this. Supabase and Vercel can wait.
 
    To use another page, add its URL: `npm run try -- products https://example.com`.
    The [ZenRows docs](https://docs.zenrows.com/fetch/api-reference) list every option.
+   See [Scrape your own page](#scrape-your-own-page) for the options to start with.
 4. **Save a result** once you like it. Create the table (step 1 below), add your
    Supabase values to `.env`, then run `npm run try -- products --save`.
 5. **Deploy your version.** Commit your changes, which GitHub saves to your own fork,
@@ -86,6 +87,39 @@ You only need a ZenRows API key for this. Supabase and Vercel can wait.
    original template, not your changes.
 
 The endpoint uses the same recipes, so what you tested is what you deploy.
+
+### Scrape your own page
+
+Copy a recipe in `scrape.config.ts`, give it a new name, and change `exampleUrl`:
+
+```ts
+my_site: {
+  exampleUrl: "https://example.com",
+  options: {
+    js_render: true,
+  },
+},
+```
+
+Save the file and run it by name. Keep the space after the two dashes:
+
+```bash
+npm run try -- my_site
+```
+
+With no `css_extractor`, you get the page's HTML. Use it to find the selectors you
+need, then add them. For `options`, pick one of these:
+
+| Options | When to use them | Credits | Example recipe |
+|---|---|---|---|
+| `mode: "auto"` | You're not sure what the page needs | 1 to 25 | `products` |
+| `js_render: true` | The page is empty until its JavaScript runs | 5 | `javascript` |
+| `js_render: true, premium_proxy: true` | The site also blocks bots | 25 | `html` |
+
+If ZenRows returns a 400 saying the domain needs JavaScript rendering or premium
+proxies, move down the table. The error may name only one of them even when the site
+needs both, so if one isn't enough, turn on both. Don't combine `mode: "auto"` with the other options, as
+ZenRows rejects that.
 
 ## Deploy in 5 minutes
 
