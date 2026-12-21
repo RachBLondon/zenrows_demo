@@ -35,14 +35,18 @@ export default {
     }
 
     // --- Fetch the page through ZenRows ---
-    // No js_render/premium_proxy forced here: ZenRows' automatic mode adds
-    // JS rendering or premium proxies only when the page actually needs them,
-    // and only bills for the configuration that succeeds.
+    // JS rendering and premium proxies are both forced on because the demo
+    // target (a Cloudflare challenge page) fails without them. This is ZenRows'
+    // most expensive tier (25 credits per request), so drop these options if
+    // the pages you scrape don't need them.
     const zenrows = new ZenRows(process.env.ZENROWS_API_KEY!, { retries: 1 });
 
     let zrResponse: Response;
     try {
-      zrResponse = await zenrows.get(targetUrl);
+      zrResponse = await zenrows.get(targetUrl, {
+        js_render: true,
+        premium_proxy: true,
+      });
     } catch (err) {
       return Response.json(
         { error: "ZenRows request threw", details: String(err) },
