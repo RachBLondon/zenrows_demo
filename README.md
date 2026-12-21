@@ -120,6 +120,10 @@ the target if it has its own query string.
 - **Most setup problems were configuration.** A wrong key, URL or missing table each
   fails at a different step, so the endpoint reports ZenRows and Supabase errors
   separately.
+- **Working locally didn't mean working in production.** The endpoint ran under
+  `vercel dev` but crashed once deployed, because `package.json` was missing
+  `"type": "module"`. Testing the real deployment, not only the local server,
+  caught it.
 
 ## Potential improvements
 
