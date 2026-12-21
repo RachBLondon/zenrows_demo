@@ -1,0 +1,22 @@
+{
+  "name": "ZenRows + Supabase starter",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:4-24-bookworm",
+  "postCreateCommand": "npm install && (test -f .env || cp .env.example .env)",
+  "secrets": {
+    "ZENROWS_API_KEY": {
+      "description": "Needed to try recipes. Get yours from the ZenRows dashboard.",
+      "documentationUrl": "https://app.zenrows.com"
+    },
+    "SUPABASE_URL": {
+      "description": "Optional. Only needed to save results to Supabase."
+    },
+    "SUPABASE_SERVICE_ROLE_KEY": {
+      "description": "Optional. Only needed to save results to Supabase."
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["scrape.config.ts"]
+    }
+  }
+}

@@ -4,15 +4,13 @@
 // ZenRows (so it works even on pages that block a plain request) and lands
 // the result as a row in a Supabase table.
 //
-// Call it like:
-//   GET /api/scrape?url=https://www.scrapingcourse.com/cloudflare-challenge&secret=YOUR_ENDPOINT_SECRET
+// What gets fetched is decided by the recipes in scrape.config.ts.
 //
-// or with the secret as a header instead of a query param:
 //   curl -H "x-endpoint-secret: YOUR_ENDPOINT_SECRET" \
-//     "https://your-deployment.vercel.app/api/scrape?url=https://example.com"
+//     "https://your-deployment.vercel.app/api/scrape?recipe=products&url=https://www.scrapingcourse.com/ecommerce/"
 
-import { ZenRows } from "zenrows";
-import { createClient } from "@supabase/supabase-js";
+import { DEFAULT_RECIPE, recipes } from "../scrape.config.js";
+import { fetchPage, savePage, ZenRowsError } from "../lib/scrape.js";
 
 export default {
   async fetch(request: Request): Promise<Response> {
@@ -25,7 +23,7 @@ export default {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // --- Input: which page to scrape ---
+    // --- Input: which page to scrape, and which recipe to use ---
     const targetUrl = url.searchParams.get("url");
     if (!targetUrl) {
       return Response.json(
@@ -33,51 +31,32 @@ export default {
         { status: 400 },
       );
     }
+    const recipeName = url.searchParams.get("recipe") ?? DEFAULT_RECIPE;
+    if (!Object.hasOwn(recipes, recipeName)) {
+      return Response.json(
+        { error: `Unknown recipe "${recipeName}"`, available: Object.keys(recipes) },
+        { status: 400 },
+      );
+    }
 
     // --- Fetch the page through ZenRows ---
-    // JS rendering and premium proxies are both forced on because the demo
-    // target (a Cloudflare challenge page) fails without them. This is ZenRows'
-    // most expensive tier (25 credits per request), so drop these options if
-    // the pages you scrape don't need them.
-    const zenrows = new ZenRows(process.env.ZENROWS_API_KEY!, { retries: 1 });
-
-    let zrResponse: Response;
+    let page: Awaited<ReturnType<typeof fetchPage>>;
     try {
-      zrResponse = await zenrows.get(targetUrl, {
-        js_render: true,
-        premium_proxy: true,
-      });
+      page = await fetchPage(targetUrl, recipes[recipeName]);
     } catch (err) {
-      return Response.json(
-        { error: "ZenRows request threw", details: String(err) },
-        { status: 502 },
-      );
+      return err instanceof ZenRowsError
+        ? Response.json(
+            { error: "ZenRows request failed", status: err.status },
+            { status: 502 },
+          )
+        : Response.json(
+            { error: "ZenRows request threw", details: String(err) },
+            { status: 502 },
+          );
     }
-
-    if (!zrResponse.ok) {
-      return Response.json(
-        { error: "ZenRows request failed", status: zrResponse.status },
-        { status: 502 },
-      );
-    }
-    const html = await zrResponse.text();
 
     // --- Insert the result into Supabase ---
-    const supabase = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    );
-
-    const { data, error } = await supabase
-      .from("scraped_pages")
-      .insert({
-        source_url: targetUrl,
-        html,
-        html_length: html.length,
-      })
-      .select("id, source_url, html_length, scraped_at")
-      .single();
-
+    const { data, error } = await savePage(targetUrl, page.content);
     if (error) {
       return Response.json(
         { error: "Supabase insert failed", details: error.message },

@@ -7,11 +7,16 @@
     "node": ">=20"
   },
   "dependencies": {
-    "zenrows": "^2.0.1",
-    "@supabase/supabase-js": "^2.45.0"
+    "@supabase/supabase-js": "^2.45.0",
+    "zenrows": "^2.8.0"
   },
   "devDependencies": {
-    "typescript": "^5.5.0",
-    "@types/node": "^20.14.0"
+    "@types/node": "^20.14.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.5.0"
+  },
+  "scripts": {
+    "try": "tsx scripts/try.ts",
+    "typecheck": "tsc --noEmit"
   }
 }
