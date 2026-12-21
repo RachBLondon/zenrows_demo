@@ -60,10 +60,6 @@ export const recipes: Record<string, Recipe> = {
     },
   },
 
-  john_lewis: {
-    exampleUrl : "https://www.johnlewis.com/browse/electricals/hi-fi-audio-speakers/speakers/_/N-5dgy#intcmp=ic_20241025_speakersnavblock_sc_ele_a_navb_",
-    options: { js_render: true, },
-  },
   // A page that is empty until its JavaScript runs. js_render opens it in a real
   // browser, and wait_for holds on until the first product name has appeared.
   // If a site still blocks you, add premium_proxy: true below js_render.
@@ -75,6 +71,20 @@ export const recipes: Record<string, Recipe> = {
       css_extractor: JSON.stringify({
         names: ".product-name",
         prices: ".product-price",
+      }),
+    },
+  },
+
+  // A page that blocks bots. It needs both options: js_render to run the
+  // challenge in a real browser, and premium_proxy to look like a home visitor.
+  // The same page as html above, but keeping one field instead of everything.
+  protected: {
+    exampleUrl: "https://www.scrapingcourse.com/cloudflare-challenge",
+    options: {
+      js_render: true,
+      premium_proxy: true,
+      css_extractor: JSON.stringify({
+        message: "#challenge-title",
       }),
     },
   },

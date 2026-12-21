@@ -88,6 +88,18 @@ You only need a ZenRows API key for this. Supabase and Vercel can wait.
 
 The endpoint uses the same recipes, so what you tested is what you deploy.
 
+### Example recipes
+
+Each one is a little harder than the last. Run any of them with
+`npm run try -- <name>`:
+
+| Recipe | What it shows | Credits |
+|---|---|---|
+| `products` | Extracting data from a simple page | 1 |
+| `javascript` | Extracting data from a page that needs JavaScript | 5 |
+| `protected` | Extracting data from a page that blocks bots | 25 |
+| `html` (default) | Saving a whole page | 25 |
+
 ### Scrape your own page
 
 Copy a recipe in `scrape.config.ts`, give it a new name, and change `exampleUrl`:
@@ -114,7 +126,7 @@ need, then add them. For `options`, pick one of these:
 |---|---|---|---|
 | `mode: "auto"` | You're not sure what the page needs | 1 to 25 | `products` |
 | `js_render: true` | The page is empty until its JavaScript runs | 5 | `javascript` |
-| `js_render: true, premium_proxy: true` | The site also blocks bots | 25 | `html` |
+| `js_render: true, premium_proxy: true` | The site also blocks bots | 25 | `protected` |
 
 If ZenRows returns a 400 saying the domain needs JavaScript rendering or premium
 proxies, move down the table. The error may name only one of them even when the site
